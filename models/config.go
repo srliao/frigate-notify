@@ -49,23 +49,24 @@ type Cameras struct {
 }
 
 type Alerts struct {
-	General      General      `koanf:"general" json:"general,omitempty" doc:"Common alert settings"`
-	Quiet        Quiet        `koanf:"quiet" json:"quiet,omitempty" doc:"Alert quiet periods"`
-	Zones        Zones        `koanf:"zones" json:"zones,omitempty" doc:"Allow/Block zones from alerting"`
-	Labels       Labels       `koanf:"labels" json:"labels,omitempty" doc:"Allow/Block labels from alerting"`
-	SubLabels    Labels       `koanf:"sublabels" json:"sublabels,omitempty" doc:"Allow/Block sublabels from alerting"`
-	LicensePlate LicensePlate `koanf:"license_plate" json:"license_plate,omitempty" doc:"License plate recognition settings"`
-	AppriseAPI   []AppriseAPI `koanf:"apprise_api" json:"apprise_api,omitempty" doc:"Apprise API notification settings"`
-	Discord      []Discord    `koanf:"discord" json:"discord,omitempty" doc:"Discord notification settings"`
-	Gotify       []Gotify     `koanf:"gotify" json:"gotify,omitempty" doc:"Gotify notification settings"`
-	Matrix       []Matrix     `koanf:"matrix" json:"matrix,omitempty" doc:"Matrix notification settings"`
-	Mattermost   []Mattermost `koanf:"mattermost" json:"mattermost,omitempty" doc:"Mattermost notification settings"`
-	Ntfy         []Ntfy       `koanf:"ntfy" json:"ntfy,omitempty" doc:"Ntfy notification settings"`
-	Pushover     []Pushover   `koanf:"pushover" json:"pushover,omitempty" doc:"Pushover notification settings"`
-	Signal       []Signal     `koanf:"signal" json:"signal,omitempty" doc:"Signal notification settings"`
-	SMTP         []SMTP       `koanf:"smtp" json:"smtp,omitempty" doc:"SMTP notification settings"`
-	Telegram     []Telegram   `koanf:"telegram" json:"telegram,omitempty" doc:"Telegram notification settings"`
-	Webhook      []Webhook    `koanf:"webhook" json:"webhook,omitempty" doc:"Webhook notification settings"`
+	General      General             `koanf:"general" json:"general,omitempty" doc:"Common alert settings"`
+	Quiet        Quiet               `koanf:"quiet" json:"quiet,omitempty" doc:"Alert quiet periods"`
+	Zones        Zones               `koanf:"zones" json:"zones,omitempty" doc:"Allow/Block zones from alerting"`
+	Labels       Labels              `koanf:"labels" json:"labels,omitempty" doc:"Allow/Block labels from alerting"`
+	SubLabels    Labels              `koanf:"sublabels" json:"sublabels,omitempty" doc:"Allow/Block sublabels from alerting"`
+	LicensePlate LicensePlate        `koanf:"license_plate" json:"license_plate,omitempty" doc:"License plate recognition settings"`
+	RemoteClips  AlertClipRemoteHost `koanf:"remote_clips" json:"remote_clips,omitempty" doc:"Remote host settings for event video clips"`
+	AppriseAPI   []AppriseAPI        `koanf:"apprise_api" json:"apprise_api,omitempty" doc:"Apprise API notification settings"`
+	Discord      []Discord           `koanf:"discord" json:"discord,omitempty" doc:"Discord notification settings"`
+	Gotify       []Gotify            `koanf:"gotify" json:"gotify,omitempty" doc:"Gotify notification settings"`
+	Matrix       []Matrix            `koanf:"matrix" json:"matrix,omitempty" doc:"Matrix notification settings"`
+	Mattermost   []Mattermost        `koanf:"mattermost" json:"mattermost,omitempty" doc:"Mattermost notification settings"`
+	Ntfy         []Ntfy              `koanf:"ntfy" json:"ntfy,omitempty" doc:"Ntfy notification settings"`
+	Pushover     []Pushover          `koanf:"pushover" json:"pushover,omitempty" doc:"Pushover notification settings"`
+	Signal       []Signal            `koanf:"signal" json:"signal,omitempty" doc:"Signal notification settings"`
+	SMTP         []SMTP              `koanf:"smtp" json:"smtp,omitempty" doc:"SMTP notification settings"`
+	Telegram     []Telegram          `koanf:"telegram" json:"telegram,omitempty" doc:"Telegram notification settings"`
+	Webhook      []Webhook           `koanf:"webhook" json:"webhook,omitempty" doc:"Webhook notification settings"`
 }
 
 type General struct {
@@ -119,6 +120,20 @@ type AlertCommon struct {
 	Title    string      `koanf:"title" json:"title,omitempty" doc:"Title for alerts from this provider"`
 	Template string      `koanf:"template" json:"template,omitempty" doc:"Custom message template" default:""`
 	Filters  AlertFilter `koanf:"filters" json:"filters,omitempty" doc:"Filter notifications sent via this provider"`
+}
+
+type AlertClipRemoteHost struct {
+	Enabled  bool                        `koanf:"enabled" json:"enabled,omitempty" enum:"true,false" doc:"Enable remote host for event video clip" default:"false"`
+	Provider string                      `koanf:"provider" json:"provider,omitempty" enum:"s3" doc:"Type of remote host for event video clip" default:"s3"`
+	S3Config AlertClipRemoteHostS3Config `koanf:"s3_config" json:"s3_config,omitempty" doc:"S3 configuration for remote host"`
+}
+
+type AlertClipRemoteHostS3Config struct {
+	Endpoint        string `koanf:"endpoint" json:"endpoint,omitempty" doc:"S3 endpoint URL" default:""`
+	Bucket          string `koanf:"bucket" json:"bucket,omitempty" doc:"S3 bucket name" default:""`
+	AccessKeyId     string `koanf:"access_key_id" json:"access_key_id,omitempty" doc:"S3 access key id" default:""`
+	AccessKeySecret string `koanf:"access_key_secret" json:"access_key_secret,omitempty" doc:"S3 access key secret" default:""`
+	CustomEndpoint  string `koanf:"custom_endpoint" json:"custom_endpoint,omitempty" doc:"Custom S3 endpoint URL, if different from the default" default:""`
 }
 
 type AppriseAPI struct {

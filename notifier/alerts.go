@@ -265,8 +265,16 @@ func setExtras(events []models.Event) models.Event {
 	// Pull first event, which will be used to store info relevant to notifications
 	key := events[0]
 
+	url := config.ConfigData.Frigate.Server + "/api/events/" + key.ID
+	if config.ConfigData.Alerts.RemoteClips.Enabled {
+		r := uploadClipToRemoveHost(key)
+		if r != "" {
+			url = r
+		}
+	}
+
 	// Set Event link
-	key.Extra.EventLink = config.ConfigData.Frigate.PublicURL + "/api/events/" + key.ID + "/clip.mp4"
+	key.Extra.EventLink = url
 
 	// Add Frigate Major version metadata
 	key.Extra.FrigateMajorVersion = config.Internal.FrigateVersion
@@ -323,6 +331,20 @@ func setExtras(events []models.Event) models.Event {
 	key.Extra.LicensePlatePercent = fmt.Sprintf("%v%%", int((key.Data.RecognizedLicensePlateScore * 100)))
 
 	return key
+}
+
+var errNoClipAvailable = fmt.Errorf("no clip available")
+
+func uploadClipToRemoveHost(event models.Event) string {
+	// Get clip from Frigate
+	clip := GetClip(event)
+	if clip == nil {
+		log.Warn().
+			Str("event_id", event.ID).
+			Msg("No clip available to upload")
+		return ""
+	}
+	return ""
 }
 
 // Build notification based on template

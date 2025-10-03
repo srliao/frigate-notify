@@ -9,6 +9,7 @@ import (
 
 	envconfig "github.com/0x2142/frigate-notify/config/providers/env"
 	secretsconfig "github.com/0x2142/frigate-notify/config/providers/secrets"
+	"github.com/0x2142/frigate-notify/config/storage"
 	"github.com/0x2142/frigate-notify/models"
 	"github.com/knadh/koanf/parsers/json"
 	"github.com/knadh/koanf/parsers/yaml"
@@ -16,6 +17,7 @@ import (
 	"github.com/knadh/koanf/providers/structs"
 	"github.com/knadh/koanf/v2"
 	"github.com/rs/zerolog/log"
+	"gocloud.dev/blob"
 	yml "gopkg.in/yaml.v3"
 )
 
@@ -29,6 +31,7 @@ type Config struct {
 var ConfigData Config
 var ConfigFile string
 var k = koanf.New(".")
+var bucket *blob.Bucket
 
 // Load opens & attempts to parse configuration file
 func Load() {
@@ -91,6 +94,15 @@ func Load() {
 		log.Fatal().Msg("Please fix config errors before restarting app.")
 	} else {
 		log.Info().Msg("Config file validated!")
+	}
+
+	if ConfigData.Alerts.RemoteClips.Enabled {
+		err := storage.Init(ConfigData.Alerts.RemoteClips)
+		if err != nil {
+			log.Fatal().Err(err).Msg("Failed to initialize remote storage")
+		} else {
+			log.Info().Msg("Remote storage initialized successfully")
+		}
 	}
 }
 
